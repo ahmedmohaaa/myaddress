@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MY Dresses">
+    <meta name="theme-color" content="#667eea">
+    <title>MY Dresses</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 10px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-name {
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .nav-btn {
+            background: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn:active {
+            background: #764ba2;
+            transform: scale(0.98);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-reserved {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-laundry {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-sold {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #999;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* تنسيقات إضافية لصفحة تسجيل الدخول لضمان تمركزها */
+        #loginWrapper {
+            margin-top: 20vh;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginWrapper" class="container">
+        <div class="header">
+            <h1>👗 MY Dresses</h1>
+            <p>تسجيل الدخول للنظام</p>
+        </div>
+        <div class="section active">
+            <form id="loginFormEntry">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn">تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainApplication" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <h1>👗 MY Dresses</h1>
+                <p>مرحباً <span class="user-name">Maryam Yasser</span></p>
+            </div>
+
+            <div id="dashboard" class="section active">
+                <h2>📊 لوحة التحكم</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalDresses">0</div>
+                        <div class="stat-label">إجمالي الفساتين</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalReservations">0</div>
+                        <div class="stat-label">إجمالي الحجوزات</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalCustomers">0</div>
+                        <div class="stat-label">إجمالي العملاء</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalInvoices">0</div>
+                        <div class="stat-label">إجمالي الفواتير</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dresses" class="section">
+                <h2>👗 الفساتين</h2>
+                <form id="dressForm">
+                    <div class="form-group">
+                        <label>كود الفستان *</label>
+                        <input type="text" id="dressCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم الفستان *</label>
+                        <input type="text" id="dressName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>اللون</label>
+                        <input type="text" id="dressColor">
+                    </div>
+                    <div class="form-group">
+                        <label>الحجم</label>
+                        <input type="text" id="dressSize">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر البيع</label>
+                        <input type="number" id="dressSalePrice" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر الإيجار</label>
+                        <input type="number" id="dressRentalPrice" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>الحالة</label>
+                        <select id="dressStatus">
+                            <option value="متاح">متاح</option>
+                            <option value="محجوز">محجوز</option>
+                            <option value="في الغسيل">في الغسيل</option>
+                            <option value="غير متاح">غير متاح</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">➕ إضافة فستان</button>
+                </form>
+                <table class="table" id="dressesTable">
+                    <thead>
+                        <tr>
+                            <th>الكود</th>
+                            <th>الاسم</th>
+                            <th>اللون</th>
+                            <th>الحالة</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="emptyDresses" class="empty-message">لا توجد فساتين حتى الآن</div>
+            </div>
+
+            <div id="customers" class="section">
+                <h2>👥 العملاء</h2>
+                <form id="customerForm">
+                    <div class="form-group">
+                        <label>اسم العميل *</label>
+                        <input type="text" id="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رقم القومي</label>
+                        <input type="text" id="customerNationalId">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="customerPhone">
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="customerEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>العنوان</label>
+                        <input type="text" id="customerAddress">
+                    </div>
+                    <button type="submit" class="btn">➕ إضافة عميل</button>
+                </form>
+                <table class="table" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>الرقم القومي</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="emptyCustomers" class="empty-message">لا توجد عملاء حتى الآن</div>
+            </div>
+
+            <div id="reservations" class="section">
+                <h2>📅 الحجوزات</h2>
+                <form id="reservationForm">
+                    <div class="form-group">
+                        <label>اختر عميل *</label>
+                        <select id="reservationCustomer" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>اختر فستان *</label>
+                        <select id="reservationDress" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>نوع الحجز *</label>
+                        <select id="reservationType" required>
+                            <option value="">اختر نوع الحجز</option>
+                            <option value="بيع">بيع</option>
+                            <option value="إيجار">إيجار</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>التاريخ *</label>
+                        <input type="date" id="reservationDate" required>
+                    </div>
+                    <button type="submit" class="btn">➕ إضافة حجز</button>
+                </form>
+                <table class="table" id="reservationsTable">
+                    <thead>
+                        <tr>
+                            <th>رقم</th>
+                            <th>العميل</th>
+                            <th>الفستان</th>
+                            <th>النوع</th>
+                            <th>التاريخ</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="emptyReservations" class="empty-message">لا توجد حجوزات حتى الآن</div>
+            </div>
+
+            <div id="invoices" class="section">
+                <h2>🧾 الفواتير</h2>
+                <form id="invoiceForm">
+                    <div class="form-group">
+                        <label>اختر حجز *</label>
+                        <select id="invoiceReservation" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>نوع العملية *</label>
+                        <select id="invoiceType" required>
+                            <option value="">اختر نوع العملية</option>
+                            <option value="بيع">بيع</option>
+                            <option value="إيجار">إيجار</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المبلغ (ج.م) *</label>
+                        <input type="number" id="invoiceAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة الدفع</label>
+                        <select id="invoicePaymentMethod">
+                            <option value="نقدي">نقدي</option>
+                            <option value="فودافون كاش">فودافون كاش</option>
+                            <option value="إنستا باي">إنستا باي</option>
+                            <option value="فيزا">فيزا</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الملاحظات</label>
+                        <textarea id="invoiceNotes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">➕ إضافة فاتورة</button>
+                </form>
+                <table class="table" id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>رقم</th>
+                            <th>الحجز</th>
+                            <th>النوع</th>
+                            <th>المبلغ</th>
+                            <th>الطريقة</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="emptyInvoices" class="empty-message">لا توجد فواتير حتى الآن</div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showSection('dashboard')">📊 الرئيسية</div>
+            <div class="nav-item" onclick="showSection('dresses')">👗 الفساتين</div>
+            <div class="nav-item" onclick="showSection('customers')">👥 العملاء</div>
+            <div class="nav-item" onclick="showSection('reservations')">📅 الحجوزات</div>
+            <div class="nav-item" onclick="showSection('invoices')">🧾 الفواتير</div>
+        </div>
+    </div>
+
+    <script>
+        // --- نظام تسجيل الدخول ---
+        document.getElementById('loginFormEntry').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            if (user === 'maryam' && pass === '87654321') {
+                // إخفاء صفحة الدخول وإظهار التطبيق الأساسي
+                document.getElementById('loginWrapper').style.display = 'none';
+                document.getElementById('mainApplication').style.display = 'block';
+            } else {
+                alert('اسم المستخدم أو كلمة المرور غير صحيحة!');
+            }
+        });
+
+        // --- باقي وظائف التطبيق كما هي ---
+        
+        // Data storage
+        const data = {
+            dresses: JSON.parse(localStorage.getItem('dresses') || '[]'),
+            customers: JSON.parse(localStorage.getItem('customers') || '[]'),
+            reservations: JSON.parse(localStorage.getItem('reservations') || '[]'),
+            invoices: JSON.parse(localStorage.getItem('invoices') || '[]')
+        };
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('dresses', JSON.stringify(data.dresses));
+            localStorage.setItem('customers', JSON.stringify(data.customers));
+            localStorage.setItem('reservations', JSON.stringify(data.reservations));
+            localStorage.setItem('invoices', JSON.stringify(data.invoices));
+        }
+
+        // Show section
+        function showSection(sectionId) {
+            document.querySelectorAll('#mainApplication .section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateDashboard();
+        }
+
+        // Add dress
+        document.getElementById('dressForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dress = {
+                id: Date.now(),
+                code: document.getElementById('dressCode').value,
+                name: document.getElementById('dressName').value,
+                color: document.getElementById('dressColor').value,
+                size: document.getElementById('dressSize').value,
+                salePrice: document.getElementById('dressSalePrice').value,
+                rentalPrice: document.getElementById('dressRentalPrice').value,
+                status: document.getElementById('dressStatus').value
+            };
+            data.dresses.push(dress);
+            saveData();
+            document.getElementById('dressForm').reset();
+            renderDresses();
+            updateDashboard();
+        });
+
+        // Add customer
+        document.getElementById('customerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const customer = {
+                id: Date.now(),
+                name: document.getElementById('customerName').value,
+                nationalId: document.getElementById('customerNationalId').value,
+                phone: document.getElementById('customerPhone').value,
+                email: document.getElementById('customerEmail').value,
+                address: document.getElementById('customerAddress').value
+            };
+            data.customers.push(customer);
+            saveData();
+            document.getElementById('customerForm').reset();
+            renderCustomers();
+            updateDashboard();
+        });
+
+        // Add reservation
+        document.getElementById('reservationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const reservation = {
+                id: Date.now(),
+                customerId: document.getElementById('reservationCustomer').value,
+                dressId: document.getElementById('reservationDress').value,
+                type: document.getElementById('reservationType').value,
+                date: document.getElementById('reservationDate').value
+            };
+            data.reservations.push(reservation);
+            saveData();
+            document.getElementById('reservationForm').reset();
+            renderReservations();
+            updateDashboard();
+        });
+
+        // Add invoice
+        document.getElementById('invoiceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const invoice = {
+                id: Date.now(),
+                reservationId: document.getElementById('invoiceReservation').value,
+                type: document.getElementById('invoiceType').value,
+                amount: document.getElementById('invoiceAmount').value,
+                paymentMethod: document.getElementById('invoicePaymentMethod').value,
+                notes: document.getElementById('invoiceNotes').value
+            };
+            data.invoices.push(invoice);
+            saveData();
+            document.getElementById('invoiceForm').reset();
+            renderInvoices();
+            updateDashboard();
+        });
+
+        // Render dresses
+        function renderDresses() {
+            const tbody = document.querySelector('#dressesTable tbody');
+            tbody.innerHTML = '';
+            data.dresses.forEach(dress => {
+                const statusClass = `status-${dress.status.replace(/\s+/g, '-').toLowerCase()}`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${dress.code}</strong></td>
+                        <td>${dress.name}</td>
+                        <td>${dress.color}</td>
+                        <td><span class="status-badge ${statusClass}">${dress.status}</span></td>
+                        <td><button class="delete-btn" onclick="deleteDress(${dress.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('emptyDresses').style.display = data.dresses.length === 0 ? 'block' : 'none';
+        }
+
+        // Render customers
+        function renderCustomers() {
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = '';
+            data.customers.forEach(customer => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${customer.name}</strong></td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.nationalId}</td>
+                        <td><button class="delete-btn" onclick="deleteCustomer(${customer.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('emptyCustomers').style.display = data.customers.length === 0 ? 'block' : 'none';
+            updateSelects();
+        }
+
+        // Render reservations
+        function renderReservations() {
+            const tbody = document.querySelector('#reservationsTable tbody');
+            tbody.innerHTML = '';
+            data.reservations.forEach((res, index) => {
+                const customer = data.customers.find(c => c.id == res.customerId);
+                const dress = data.dresses.find(d => d.id == res.dressId);
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${index + 1}</td>
+                        <td>${customer ? customer.name : 'غير معروف'}</td>
+                        <td>${dress ? dress.name : 'غير معروف'}</td>
+                        <td>${res.type}</td>
+                        <td>${res.date}</td>
+                        <td><button class="delete-btn" onclick="deleteReservation(${res.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('emptyReservations').style.display = data.reservations.length === 0 ? 'block' : 'none';
+            updateSelects();
+        }
+
+        // Render invoices
+        function renderInvoices() {
+            const tbody = document.querySelector('#invoicesTable tbody');
+            tbody.innerHTML = '';
+            data.invoices.forEach((inv, index) => {
+                const res = data.reservations.find(r => r.id == inv.reservationId);
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${index + 1}</td>
+                        <td>#${data.reservations.indexOf(res) + 1}</td>
+                        <td>${inv.type}</td>
+                        <td>${inv.amount} ج.م</td>
+                        <td>${inv.paymentMethod}</td>
+                        <td><button class="delete-btn" onclick="deleteInvoice(${inv.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('emptyInvoices').style.display = data.invoices.length === 0 ? 'block' : 'none';
+        }
+
+        // Delete functions
+        function deleteDress(id) {
+            data.dresses = data.dresses.filter(d => d.id !== id);
+            saveData();
+            renderDresses();
+            updateDashboard();
+        }
+
+        function deleteCustomer(id) {
+            data.customers = data.customers.filter(c => c.id !== id);
+            saveData();
+            renderCustomers();
+            updateDashboard();
+        }
+
+        function deleteReservation(id) {
+            data.reservations = data.reservations.filter(r => r.id !== id);
+            saveData();
+            renderReservations();
+            updateDashboard();
+        }
+
+        function deleteInvoice(id) {
+            data.invoices = data.invoices.filter(i => i.id !== id);
+            saveData();
+            renderInvoices();
+            updateDashboard();
+        }
+
+        // Update selects
+        function updateSelects() {
+            const customerSelect = document.getElementById('reservationCustomer');
+            const dressSelect = document.getElementById('reservationDress');
+            const reservationSelect = document.getElementById('invoiceReservation');
+
+            customerSelect.innerHTML = '<option value="">اختر عميل</option>';
+            data.customers.forEach(c => {
+                customerSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+            });
+
+            dressSelect.innerHTML = '<option value="">اختر فستان</option>';
+            data.dresses.forEach(d => {
+                dressSelect.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+            });
+
+            reservationSelect.innerHTML = '<option value="">اختر حجز</option>';
+            data.reservations.forEach((r, index) => {
+                const customer = data.customers.find(c => c.id == r.customerId);
+                reservationSelect.innerHTML += `<option value="${r.id}">#${index + 1} - ${customer ? customer.name : 'غير معروف'}</option>`;
+            });
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            document.getElementById('totalDresses').textContent = data.dresses.length;
+            document.getElementById('totalReservations').textContent = data.reservations.length;
+            document.getElementById('totalCustomers').textContent = data.customers.length;
+            document.getElementById('totalInvoices').textContent = data.invoices.length;
+        }
+
+        // Initial render
+        renderDresses();
+        renderCustomers();
+        renderReservations();
+        renderInvoices();
+        updateDashboard();
+        updateSelects();
+    </script>
+</body>
+</html>
